@@ -106,12 +106,13 @@ Alternatively, paste the contents of [`chat/humanizer.md`](chat/humanizer.md) di
 Add as a project rule. Cursor loads `.mdc` files from `.cursor/rules/` and applies them to AI panel interactions.
 
 ```bash
-# From the repo root
+# Run this in your project directory
 mkdir -p .cursor/rules
-cp platforms/cursor/humanizer.mdc .cursor/rules/humanizer.mdc
+curl -o .cursor/rules/humanizer.mdc \
+  https://raw.githubusercontent.com/hachisuka-mh/humanizer/main/platforms/cursor/humanizer.mdc
 ```
 
-Or copy the file manually from [`platforms/cursor/humanizer.mdc`](platforms/cursor/humanizer.mdc).
+Or download [`platforms/cursor/humanizer.mdc`](platforms/cursor/humanizer.mdc) manually and place it in `.cursor/rules/`.
 
 **Usage:** Open the AI panel, paste the text, and ask "humanize this". The rule applies automatically when the description matches.
 
@@ -124,8 +125,11 @@ To apply it to all AI interactions in the project (not just on-demand), change `
 Add as a project rule via `.windsurfrules`.
 
 ```bash
-# From the repo root — appends if the file already exists
-cat platforms/windsurf/humanizer.md >> .windsurfrules
+# Run this in your project directory
+curl -o .windsurfrules \
+  https://raw.githubusercontent.com/hachisuka-mh/humanizer/main/platforms/windsurf/humanizer.md
+# Already have a .windsurfrules? Append instead:
+curl https://raw.githubusercontent.com/hachisuka-mh/humanizer/main/platforms/windsurf/humanizer.md >> .windsurfrules
 ```
 
 Or, to set it as a global rule: open Windsurf settings → **AI** → **Global Rules** → paste the contents of [`platforms/windsurf/humanizer.md`](platforms/windsurf/humanizer.md).
@@ -139,11 +143,13 @@ Or, to set it as a global rule: open Windsurf settings → **AI** → **Global R
 Add as repo-level instructions. Copilot loads `.github/copilot-instructions.md` automatically for all interactions in the repo.
 
 ```bash
+# Run this in your project directory
 mkdir -p .github
-cp platforms/copilot/instructions.md .github/copilot-instructions.md
+curl -o .github/copilot-instructions.md \
+  https://raw.githubusercontent.com/hachisuka-mh/humanizer/main/platforms/copilot/instructions.md
 ```
 
-Or copy the file manually from [`platforms/copilot/instructions.md`](platforms/copilot/instructions.md).
+Or download [`platforms/copilot/instructions.md`](platforms/copilot/instructions.md) manually and save it as `.github/copilot-instructions.md`.
 
 **Usage:** Open Copilot Chat, paste the text, and say "humanize this".
 

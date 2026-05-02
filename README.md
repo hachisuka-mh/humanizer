@@ -2,46 +2,35 @@
 
 Remove AI writing patterns from text. Makes posts, comments, emails, and essays sound like a specific person wrote them — not a language model.
 
-Detects and rewrites 38 documented AI writing patterns: em dashes, decorative unicode, AI vocabulary clusters, antithesis constructions, hedge-pivots, LinkedIn formulae, chatbot artifacts, and more. Adds voice: opinions, rhythm variation, specificity. Guards against the overcorrection failure mode of swinging into hype-bro casual register.
+---
 
-Two versions, same rules:
+## Pick your platform
 
-| Version | Best for |
-|---------|----------|
-| **[`chat/`](#chat-session-no-install)** | Any Claude chat — paste and go |
-| **[`skill/`](#claude-code-skill)** | Claude Code (cowork) — full automation |
+| Platform | Install | Features |
+|----------|---------|----------|
+| **Claude Code** | [→ Install](#claude-code) | Full: /commands, voice fingerprint, model profiles, numeric detection score |
+| **Claude.ai Projects** | [→ Install](#claudeai-projects) | Persistent across all chats in the project |
+| **ChatGPT Custom GPT** | [→ Install](#chatgpt-custom-gpt) | Persistent via GPT Builder |
+| **Cursor** | [→ Install](#cursor) | Per-project rule via `.cursor/rules/` |
+| **Windsurf** | [→ Install](#windsurf) | Per-project rule via `.windsurfrules` |
+| **GitHub Copilot** | [→ Install](#github-copilot) | Per-repo via `.github/copilot-instructions.md` |
+| **Any chat session** | [→ Install](#any-chat-session) | Paste once, works immediately, no account needed |
+
+All versions use the same rules. The only differences are how the instructions are loaded.
 
 ---
 
-## Chat session (no install)
+## Claude Code
 
-Open any Claude chat. Paste the contents of [`chat/humanizer.md`](chat/humanizer.md) into the system prompt or at the top of your conversation, then paste the text you want rewritten.
+The full version. Adds voice fingerprinting (calibrates rewrites to your writing habits), per-model profiles for Claude/GPT/Gemini, 7-dimension detection scoring with numeric estimates, and a 10-run refresh loop.
 
-That's it. No setup required.
-
-**What it does in a chat session:**
-
-1. Hard removes — em dashes, decorative unicode, chatbot artifacts, antithesis constructions
-2. Pattern fixes — AI vocabulary, copula avoidance, hedge-pivots, sign-off CTAs, LinkedIn formulae
-3. Voice check — verifies rhythm variation, specificity, no folksy overcorrection
-4. Returns rewritten text + a one-line AI-detection estimate (Low / Medium / High)
-
----
-
-## Claude Code skill
-
-The full version for [Claude Code](https://claude.ai/code) (the CLI). Adds voice fingerprinting, per-model profiles, detection scoring with numeric estimates, and a 10-run refresh loop.
-
-### Install
-
-Copy the skill and commands into your global Claude Code config:
+**Install:**
 
 ```bash
-# Clone the repo
 git clone https://github.com/hachisuka-mh/humanizer.git
 cd humanizer
 
-# Install skill
+# Skill
 mkdir -p ~/.claude/skills/humanizer/references/model-profiles
 cp skill/humanizer/SKILL.md ~/.claude/skills/humanizer/
 cp skill/humanizer/references/patterns.md ~/.claude/skills/humanizer/references/
@@ -49,45 +38,137 @@ cp skill/humanizer/references/detection-heuristics.md ~/.claude/skills/humanizer
 cp skill/humanizer/references/voice-fingerprint-schema.md ~/.claude/skills/humanizer/references/
 cp skill/humanizer/references/model-profiles/*.md ~/.claude/skills/humanizer/references/model-profiles/
 
-# Install commands
+# Commands
 mkdir -p ~/.claude/commands
 cp skill/humanize.md ~/.claude/commands/
 cp skill/humanize-setup.md ~/.claude/commands/
 ```
 
-Reload Claude Code and the `/humanize` and `/humanize-setup` commands will be available.
+Restart Claude Code. The `/humanize` and `/humanize-setup` commands are now available.
 
-### Usage
+**Usage:**
 
-**Humanize text:**
 ```
 /humanize This is the text I want to clean up...
 /humanize @path/to/draft.md
-/humanize @draft.md --from claude     # apply Claude-specific profile
-/humanize @draft.md --from gpt        # apply GPT-specific profile
+/humanize @draft.md --from claude
+/humanize @draft.md --from gpt
 ```
 
-**Or just ask naturally** — the skill triggers on phrases like "humanize this", "this sounds like ChatGPT, fix it", "make this less robotic", "de-AI this".
+Or ask naturally: "humanize this", "this sounds like ChatGPT, fix it", "make this less robotic".
 
-**Set up your voice fingerprint** (recommended, run once):
+**Voice fingerprint setup (recommended):**
+
 ```
-/humanize-setup @sample1.md @sample2.md @sample3.md
-/humanize-setup         # interactive — paste samples when prompted
-/humanize-setup show    # display current fingerprint summary
+/humanize-setup @sample1.md @sample2.md
+/humanize-setup        # interactive — paste samples when prompted
+/humanize-setup show   # display current fingerprint
 ```
 
-Provide 3-5 samples of your actual writing (emails you sent, posts you wrote, docs you authored). The fingerprint calibrates all future rewrites to your structural habits — sentence length distribution, punctuation density, hedging rate, contraction use — without copying your specific phrases.
+Provide 3-5 samples of your own writing. Future rewrites will match your sentence length distribution, punctuation habits, hedging rate, and contraction use — without copying your phrases.
 
-Re-run anytime to add new samples. Every 10 humanize runs, the skill prompts you to refresh.
+---
+
+## Claude.ai Projects
+
+Paste the instructions into the Project's custom instructions field. Every chat in that project will use them automatically.
+
+1. Open [claude.ai](https://claude.ai) and go to the Project you want to use
+2. Click **Project instructions** (or **Customize**) in the left panel
+3. Copy the contents of [`platforms/claude-projects/instructions.md`](platforms/claude-projects/instructions.md) and paste them in
+4. Save
+
+**Usage:** Paste any text into a chat in that project. Say "humanize this" or just paste without instruction — the model will recognize the task.
+
+> This version includes Claude-specific tells to watch for, since Claude itself is doing the rewriting and needs to police its own output patterns.
+
+---
+
+## ChatGPT Custom GPT
+
+Create a Custom GPT with the humanizer as its system prompt.
+
+1. Go to [chatgpt.com](https://chatgpt.com) → **Explore GPTs** → **Create**
+2. Click the **Configure** tab
+3. Copy the contents of [`platforms/chatgpt/system-prompt.md`](platforms/chatgpt/system-prompt.md) and paste into the **Instructions** field
+4. Set a name (e.g. "Humanizer") and save
+
+**Usage:** Open your GPT and paste the text you want rewritten.
+
+Alternatively, paste the contents of [`chat/humanizer.md`](chat/humanizer.md) directly into any ChatGPT conversation as the opening message — no GPT setup needed.
+
+> This version includes GPT-specific tells (overuse of "straightforward", "Certainly", numbered-list formatting, "In conclusion" headers).
+
+---
+
+## Cursor
+
+Add as a project rule. Cursor loads `.mdc` files from `.cursor/rules/` and applies them to AI panel interactions.
+
+```bash
+# From the repo root
+mkdir -p .cursor/rules
+cp platforms/cursor/humanizer.mdc .cursor/rules/humanizer.mdc
+```
+
+Or copy the file manually from [`platforms/cursor/humanizer.mdc`](platforms/cursor/humanizer.mdc).
+
+**Usage:** Open the AI panel, paste the text, and ask "humanize this". The rule applies automatically when the description matches.
+
+To apply it to all AI interactions in the project (not just on-demand), change `alwaysApply: false` to `alwaysApply: true` in the frontmatter.
+
+---
+
+## Windsurf
+
+Add as a project rule via `.windsurfrules`.
+
+```bash
+# From the repo root — appends if the file already exists
+cat platforms/windsurf/humanizer.md >> .windsurfrules
+```
+
+Or, to set it as a global rule: open Windsurf settings → **AI** → **Global Rules** → paste the contents of [`platforms/windsurf/humanizer.md`](platforms/windsurf/humanizer.md).
+
+**Usage:** Ask "humanize this" in the AI panel and paste the text.
+
+---
+
+## GitHub Copilot
+
+Add as repo-level instructions. Copilot loads `.github/copilot-instructions.md` automatically for all interactions in the repo.
+
+```bash
+mkdir -p .github
+cp platforms/copilot/instructions.md .github/copilot-instructions.md
+```
+
+Or copy the file manually from [`platforms/copilot/instructions.md`](platforms/copilot/instructions.md).
+
+**Usage:** Open Copilot Chat, paste the text, and say "humanize this".
+
+Note: Copilot instructions apply to the whole repo. If you only want this for one project, use the repo-level file. For all repos, use the global Copilot instructions in VS Code settings (`github.copilot.chat.localeOverride` or the User-level instructions file).
+
+---
+
+## Any chat session
+
+No install. Paste and go.
+
+1. Open any chat (Claude, ChatGPT, Gemini, etc.)
+2. Copy the contents of [`chat/humanizer.md`](chat/humanizer.md)
+3. Paste it as your first message, then paste the text you want rewritten
+
+Works in any model that follows instructions. The rules are model-agnostic.
 
 ---
 
 ## What it removes
 
-**Zero-tolerance (hard removes before anything else):**
+**Zero-tolerance (hard removes, no exceptions):**
 - `—` em dashes — every single one
 - Decorative unicode: `§` `¶` `→` `×` `…` and curly quotes in the writer's own prose
-- Chatbot artifacts: "I hope this helps", "Of course!", "Great question!", etc.
+- Chatbot artifacts: "I hope this helps", "Of course!", "Great question!", sign-off CTAs
 - Antithesis constructions: "X wasn't Y. It was Z." / "Not just X, but Y." / "Most people X. She Y'd." (default: zero per piece)
 - LinkedIn warning-with-deadline closers: "If you're a [role] in [year] and you can't X..."
 
@@ -95,47 +176,27 @@ Re-run anytime to add new samples. Every 10 humanize runs, the skill prompts you
 - AI vocabulary (40+ words): additionally, crucial, pivotal, tapestry, testament, seamlessly, robust, holistic, leverage, deep dive, that said, worth noting, fundamentally, at scale, and more
 - Copula avoidance: "serves as" / "stands as" / "boasts" → just say what it is
 - Filler transitions: "Additionally," / "Furthermore," / "That said," / "Worth noting:"
-- Hedge-pivot constructions: "While X, the reality is Y" → just assert Y
+- Hedge-pivot constructions: "While X, the reality is Y" → assert Y directly
 - Agentic narration in prose: "Let me walk you through..." / "Here's what I found:"
-- Structural bookends: intro that rephrases the question + outro that restates the conclusion
-- Sign-off CTAs: "Hope this helps!" / "Happy to dive deeper" / "Let me know what you think"
+- Structural bookends: preamble paragraphs and restatement closers
 - LinkedIn post patterns: formulaic openers, dichotomous framings, "Read that again.", engagement bait
-- LinkedIn comment patterns: "Great post!" / "This resonates!" / "Couldn't agree more." / post-echoing
+- LinkedIn comment patterns: "Great post!" / post-echoing / one-liner praise
 
 **What it adds:**
 - At least one opinion or reaction
 - At least one specific detail (name, number, example)
-- Varied sentence rhythm (short punchy sentences alongside longer ones)
+- Varied sentence rhythm
 - First person where appropriate
 
----
-
-## What it does NOT do
-
-- Overcorrect into hype-bro casual register ("look,", "you've gotta", "let's be real", "at the end of the day") — these are just a different kind of AI tell
-- Copy the user's specific phrases from their writing samples — it matches structural habits, not content
-- Guarantee passing any specific commercial AI detector — the estimate is a heuristic rubric, not a calibrated score against GPTZero or Originality.ai
+**What it does not do:**
+- Swing into hype-bro casual register ("look,", "you've gotta", "let's be real") — those are a different kind of AI tell
+- Copy your specific phrases from writing samples — it matches structural habits, not content
+- Guarantee passing any specific commercial detector — the estimate is a heuristic rubric
 
 ---
 
-## Detection estimate
+## Credits
 
-Both versions return a risk level:
+Built on [blader/humanizer](https://github.com/blader/humanizer) and Wikipedia's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) guide (WikiProject AI Cleanup). Extended with 2025-era and 2026-era model patterns, LinkedIn-genre tells, per-model profiles, voice fingerprinting, and detection scoring.
 
-| Level | What it means |
-|-------|--------------|
-| Low | Passed all checks, good rhythm and voice. Likely fine. |
-| Medium | A few residual patterns or uniform sentence structure. Worth another pass. |
-| High | Major patterns remain. Needs revision. |
-
-The full Claude Code skill returns a numeric score (raw 0-20) and a calibrated percentage estimate mapped to commercial detector behavior.
-
----
-
-## Changelog
-
-Built on [blader/humanizer](https://github.com/blader/humanizer) and Wikipedia's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) guide (WikiProject AI Cleanup). Extended substantially with 2025-era and 2026-era model patterns, LinkedIn-genre tells, per-model profiles, voice fingerprinting, and detection scoring.
-
-Current version: **2.8.2**
-
-See [`skill/humanizer/SKILL.md`](skill/humanizer/SKILL.md) for the full changelog.
+Current version: **2.8.2** — see [`skill/humanizer/SKILL.md`](skill/humanizer/SKILL.md) for full changelog.

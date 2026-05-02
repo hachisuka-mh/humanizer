@@ -122,7 +122,9 @@ To apply it to all AI interactions in the project (not just on-demand), change `
 
 ## Windsurf
 
-Add as a project rule via `.windsurfrules`.
+Windsurf supports two rule formats. Use whichever matches your version.
+
+**Option A — `.windsurfrules` (all versions):**
 
 ```bash
 # Run this in your project directory
@@ -132,7 +134,16 @@ curl -o .windsurfrules \
 curl https://raw.githubusercontent.com/hachisuka-mh/humanizer/main/platforms/windsurf/humanizer.md >> .windsurfrules
 ```
 
-Or, to set it as a global rule: open Windsurf settings → **AI** → **Global Rules** → paste the contents of [`platforms/windsurf/humanizer.md`](platforms/windsurf/humanizer.md).
+**Option B — `.windsurf/rules/` directory (Windsurf 1.x+, same format as Cursor):**
+
+```bash
+# Run this in your project directory
+mkdir -p .windsurf/rules
+curl -o .windsurf/rules/humanizer.md \
+  https://raw.githubusercontent.com/hachisuka-mh/humanizer/main/platforms/windsurf/humanizer.md
+```
+
+**Global rule:** open Windsurf settings → **AI** → **Global Rules** → paste the contents of [`platforms/windsurf/humanizer.md`](platforms/windsurf/humanizer.md).
 
 **Usage:** Ask "humanize this" in the AI panel and paste the text.
 

@@ -153,7 +153,14 @@ Or download [`platforms/copilot/instructions.md`](platforms/copilot/instructions
 
 **Usage:** Open Copilot Chat, paste the text, and say "humanize this".
 
-Note: Copilot instructions apply to the whole repo. If you only want this for one project, use the repo-level file. For all repos, use the global Copilot instructions in VS Code settings (`github.copilot.chat.localeOverride` or the User-level instructions file).
+Note: Copilot instructions apply to the whole repo. If you want them globally (all repos), add a `codeGeneration.instructions` entry in your VS Code user settings pointing at the file:
+
+```json
+// settings.json (User)
+"github.copilot.chat.codeGeneration.instructions": [
+  { "file": "/path/to/humanizer/platforms/copilot/instructions.md" }
+]
+```
 
 ---
 

@@ -114,9 +114,7 @@ curl -o .cursor/rules/humanizer.mdc \
 
 Or download [`platforms/cursor/humanizer.mdc`](platforms/cursor/humanizer.mdc) manually and place it in `.cursor/rules/`.
 
-**Usage:** Open the AI panel, paste the text, and ask "humanize this". The rule applies automatically when the description matches.
-
-To apply it to all AI interactions in the project (not just on-demand), change `alwaysApply: false` to `alwaysApply: true` in the frontmatter.
+**Usage:** Open the AI panel, paste the text, and ask "humanize this". With `alwaysApply: false`, the rule is "Agent Requested" — Cursor's AI pulls it in when it judges the description relevant. If you want it active for every AI interaction in the project, change `alwaysApply: false` to `alwaysApply: true` in the frontmatter of the `.mdc` file.
 
 ---
 
